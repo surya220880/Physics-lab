@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Virtual Physics Lab - Projectile Motion</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    canvas { border: 1px solid #333; display: block; margin-bottom: 20px; }
+    label { margin-right: 10px; }
+    .info { margin-top: 10px; }
+  </style>
+</head>
+<body>
+
+<h2>🎯 Virtual Physics Lab: Projectile Motion</h2>
+
+<canvas id="labCanvas" width="800" height="400"></canvas>
+
+<label>Angle (degrees):
+  <input type="range" id="angle" min="10" max="80" value="45">
+  <span id="angleVal">45</span>°
+</label>
+<br>
+<label>Speed (m/s):
+  <input type="range" id="speed" min="10" max="100" value="50">
+  <span id="speedVal">50</span> m/s
+</label>
+<br><br>
+
+<button onclick="startSimulation()">▶ Start Simulation</button>
+
+<div class="info">
+  <strong>Formulas Used:</strong>
+  <ul>
+    <li>x = v × cos(θ) × t</li>
+    <li>y = v × sin(θ) × t - ½ × g × t²</li>
+  </ul>
+  <p><strong>Time:</strong> <span id="time">0.00</span> s</p>
+  <p><strong>Position:</strong> x = <span id="posX">0.00</span> m, y = <span id="posY">0.00</span> m</p>
+</div>
+
+<script>
+const canvas = document.getElementById('labCanvas');
+const ctx = canvas.getContext('2d');
+const g = 9.8; // gravity
+
+// UI Elements
+const angleInput = document.getElementById('angle');
+const speedInput = document.getElementById('speed');
+const angleDisplay = document.getElementById('angleVal');
+const speedDisplay = document.getElementById('speedVal');
+const timeDisplay = document.getElementById('time');
+const posXDisplay = document.getElementById('posX');
+const posYDisplay = document.getElementById('posY');
+
+// Update angle/speed labels
+angleInput.oninput = () => angleDisplay.textContent = angleInput.value;
+speedInput.oninput = () => speedDisplay.textContent = speedInput.value;
+
+let angle = 0, speed = 0, t = 0;
+let vx = 0, vy = 0;
+let running = false;
+
+function startSimulation() {
+  angle = parseFloat(angleInput.value) * (Math.PI / 180);
+  speed = parseFloat(speedInput.value);
+  vx = speed * Math.cos(angle);
+  vy = speed * Math.sin(angle);
+  t = 0;
+  running = true;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  requestAnimationFrame(update);
+}
+
+function update() {
+  if (!running) return;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const xt = vx * t;
+  const yt = vy * t - 0.5 * g * t * t;
+
+  const drawX = xt;
+  const drawY = canvas.height - yt;
+
+  // Draw projectile
+  ctx.beginPath();
+  ctx.arc(drawX, drawY, 6, 0, 2 * Math.PI);
+  ctx.fillStyle = 'red';
+  ctx.fill();
+
+  // Update info
+  timeDisplay.textContent = t.toFixed(2);
+  posXDisplay.textContent = xt.toFixed(2);
+  posYDisplay.textContent = yt.toFixed(2);
+
+  if (drawY < canvas.height) {
+    t += 0.05;
+    requestAnimationFrame(update);
+  } else {
+    running = false;
+  }
+}
+</script>
+
+</body>
+</html>
